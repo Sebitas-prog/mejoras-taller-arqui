@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{layouts/head :: head}"></head>
+
+<body>
+<header th:insert="~{layouts/header :: header}"></header>
+
+<div class="container my-4">
+  <div class="card table-card">
+    <div class="table-card-header d-flex align-items-center justify-content-between">
+      <h2 class="m-0" th:text="${titulo}">Listado de Películas</h2>
+      <a class="btn btn-primary btn-sm" th:href="@{/pelicula}">
+        + Nueva película
+      </a>
+    </div>
+
+    <!-- Filtro: búsqueda + género (conserva estado) -->
+    <form class="d-flex gap-2 px-3 pt-3" th:action="@{/listado}" method="get">
+      <input class="form-control form-control-sm" type="search" name="q"
+             placeholder="Buscar por nombre..." th:value="${q}">
+      <select class="form-select form-select-sm" name="generoId">
+        <option th:value="" th:selected="${generoId == null}">Todos los géneros</option>
+        <option th:each="g : ${generos}"
+                th:value="${g.id}"
+                th:text="${g.nombre}"
+                th:selected="${generoId != null} ? ${g.id} == ${generoId} : false">
+        </option>
+      </select>
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Filtrar</button>
+    </form>
+
+    <div class="table-card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle m-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Género</th>
+              <th scope="col">Calificación</th>
+              <th scope="col" class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="table-group-divider">
+            <tr th:each="pelicula : ${peliculas}">
+              <th scope="row">
+                <div class="d-flex align-items-center gap-3">
+                  <img th:src="@{${'/archivo?n='} + ${pelicula.imagen == null ? '_default.jpg' : pelicula.imagen}}"
+                       alt="poster" width="40" height="60" style="object-fit:cover; border-radius:6px;">
+                  <span th:text="${pelicula.nombre}">Nombre</span>
+                </div>
+              </th>
+
+              <td>
+                <span class="badge text-bg-secondary badge-genre" th:text="${pelicula.genero.nombre}">Género</span>
+              </td>
+
+              <td>
+                <div class="rating">
+                  <span th:each="i : ${#numbers.sequence(1,5)}"
+                        th:classappend="${i <= (pelicula.calificacion == null ? 0 : pelicula.calificacion)} ? '' : ' muted'"
+                        class="star">★</span>
+                  <small class="ms-1 text-muted">
+                    <span th:text="${pelicula.calificacion != null ? pelicula.calificacion : 0}"></span>/5
+                  </small>
+                </div>
+              </td>
+
+              <td class="text-end">
+                <div class="actions">
+                  <a class="btn btn-sm btn-outline-primary btn-icon" th:href="@{'/pelicula/' + ${pelicula.id}}">
+                    ✏️ Editar
+                  </a>
+                  <a class="btn btn-sm btn-outline-danger btn-icon"
+                     th:href="@{'/pelicula/' + ${pelicula.id} + '/delete'}"
+                     onclick="return confirm('¿Eliminar esta película?');">
+                    🗑️ Eliminar
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div> <!-- /table-responsive -->
+    </div>
+
+    <!-- Paginación: conserva q y generoId -->
+    <nav class="px-3 pb-3 pt-2" aria-label="Paginación" th:if="${pages != null and pages.size() > 1}">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${current == 0} ? ' disabled'">
+          <a class="page-link" th:href="@{/listado(page=${current - 1}, q=${q}, generoId=${generoId})}">Anterior</a>
+        </li>
+
+        <li class="page-item" th:each="p : ${pages}" th:classappend="${p} == ${current} ? ' active'">
+          <a class="page-link"
+             th:text="${p + 1}"
+             th:href="@{/listado(page=${p}, q=${q}, generoId=${generoId})}">1</a>
+        </li>
+
+        <li class="page-item" th:classappend="${current + 1 >= pages.size()} ? ' disabled'">
+          <a class="page-link" th:href="@{/listado(page=${current + 1}, q=${q}, generoId=${generoId})}">Siguiente</a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+</div>
+
+</body>
+</html>

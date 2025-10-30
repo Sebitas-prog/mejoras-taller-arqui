@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{layouts/head :: head}"></head>
+
+<body>
+<header th:insert="~{layouts/header :: header}"></header>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+<div class="container my-3">
+  <h1 class="mb-3" th:text="${titulo}"></h1>
+
+  <!-- Grid más responsivo -->
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 row-cols-xxl-6 g-3">
+    <div class="col" th:each="pelicula : ${peliculas}">
+      <div class="card movie-card h-100 d-flex flex-column">
+        <img class="card-img-top movie-thumb"
+             loading="lazy"
+             th:alt="${'Póster de ' + pelicula.nombre}"
+             th:src="@{${'/archivo?n='} + ${pelicula.imagen == null ? '_default.jpg' : pelicula.imagen}}"/>
+
+        <div class="card-body d-flex flex-column pt-3">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <h5 class="card-title movie-title mb-0" th:text="${pelicula.nombre}"></h5>
+            <span class="badge text-bg-secondary badge-genre" th:text="${pelicula.genero.nombre}">Género</span>
+          </div>
+
+          <!-- Calificación con estrellas -->
+          <div class="rating mb-2">
+            <span th:each="i : ${#numbers.sequence(1,5)}"
+                  th:classappend="${i <= (pelicula.calificacion == null ? 0 : pelicula.calificacion)} ? '' : ' muted'"
+                  class="star">★</span>
+            <small class="ms-1 text-muted">
+              <span th:text="${pelicula.calificacion != null ? pelicula.calificacion : 0}"></span>/5
+            </small>
+          </div>
+
+          <!-- Actores como chips con avatar y scroll horizontal suave -->
+          <div class="actor-row">
+            <span class="actor-chip" th:each="protagonista : ${pelicula.protagonistas}">
+              <span class="actor-chip-img" th:style="'background-image:url(' + ${protagonista.urlImagen} + ')'"></span>
+              <span th:text="${protagonista.nombre}">Actor</span>
+            </span>
+          </div>
+
+          <div class="mt-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Page navigation example" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" th:each="pagina : ${paginas}" th:classappend="${pagina == actual ? ' active' : ''}">
+        <a class="page-link" th:href="@{'/home?pagina=' + ${pagina -1}}" th:text="${pagina}"></a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+</body>
+</html>
